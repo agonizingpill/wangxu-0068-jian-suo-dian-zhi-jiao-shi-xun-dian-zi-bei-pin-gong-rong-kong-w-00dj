@@ -26,3 +26,15 @@ Nginx 18647、FastAPI 19647、PostgreSQL 18147，加 Python worker、Redis 五�
 7. 10:00 候选更新后已交割序列不再可领。
 
 比较三维孔距、偏置和深度残差，用样本协方差加对角正则化求 Mahalanobis 平方距离，硬约束为距离不超 12 且负载充足。结果附协方差、中心、候选残差和训练摘要。新旧 `classic` 和 `revised` 在 `assets.py` 和库存迁移定义。混代要求实体试装、适配片编号。所有交割需独立实际陪检与负载落在可接受区间。
+
+## 课前备料划线
+
+库管开课时用往期拟装单冻结一份划线计划（`POST /prep-plans`，`domain/prep_planning.py`）：
+
+- 距离取开单时引用的 `rail_estimates` 快照里该候选的 `distance_sq`，新旧导轨（`classic`/`revised`）各定一个上限；线只落在实际出现过的距离上，同代同分整组入围、不拆单。
+- 入围单中「试装失败 + 没回音」去重拟装单数不超过两单（`eligible_budget`，成功不受限）。
+- 先最大化总入围数，再最大化两代中较低的入围率；帕累托占优的线对优先，剩余平局按确定性保守次序兜底，结果与全部候选线对一并写入计划快照。
+- 实训员按次登记试装（`POST /intakes/{code}/trial-attempts`），重试是独立行但统计按 distinct 拟装单，失败后重试成功只算一单成功。
+- 计划只统计 `frozen_at` 之前的尝试；晚到的试装记录不进本堂课，留下次冻结时计入。
+
+本机无数据库时可跑纯算法与编排测试：`cd backend && python -m pytest tests/`。
